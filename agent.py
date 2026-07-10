@@ -4,6 +4,7 @@ from langgraph.graph.message import add_messages
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage
 from langgraph.prebuilt import ToolNode
+from langgraph.checkpoint.memory import MemorySaver
 from dotenv import load_dotenv
 from tools import get_spending_by_category, check_overspending
 
@@ -43,4 +44,5 @@ graph.set_entry_point("agent")
 graph.add_conditional_edges("agent", should_continue, {"tools": "tools", END: END})
 graph.add_edge("tools", "agent")
 
-app = graph.compile()
+memory = MemorySaver()
+app = graph.compile(checkpointer=memory)
